@@ -1,4 +1,4 @@
-const releaseOrigin = 'https://raw.githubusercontent.com/Lizveigab/ortho-alpha-site/RELEASE_COMMIT/';
+const releaseOrigin = 'https://raw.githubusercontent.com/Lizveigab/ortho-alpha-site/6d999b7833ba57b7c8f77a3eff40738344d88f91/';
 const productionHost = 'www.orthoalpha.com.br';
 const assetPrefix = '/ortho-alpha-v2/assets/';
 const pageFiles = new Map([["/","deployment/site/index.html"],["/sobre","deployment/site/sobre.html"],["/medicos","deployment/site/medicos.html"],["/especialidades","deployment/site/especialidades.html"],["/cirurgias","deployment/site/cirurgias.html"],["/blog","deployment/site/blog.html"],["/orientacoes","deployment/site/orientacoes.html"],["/contato","deployment/site/contato.html"],["/medicos/gabriel-abib","deployment/site/medicos/gabriel-abib.html"],["/medicos/ricardo-queiroz","deployment/site/medicos/ricardo-queiroz.html"],["/especialidades/artroscopia","deployment/site/especialidades/artroscopia.html"],["/especialidades/reconstrucao-ligamentar","deployment/site/especialidades/reconstrucao-ligamentar.html"],["/especialidades/cirurgia-menisco","deployment/site/especialidades/cirurgia-menisco.html"],["/especialidades/protese-joelho","deployment/site/especialidades/protese-joelho.html"],["/especialidades/medicina-regenerativa","deployment/site/especialidades/medicina-regenerativa.html"],["/especialidades/prp","deployment/site/especialidades/prp.html"],["/especialidades/bloqueios-infiltracoes","deployment/site/especialidades/bloqueios-infiltracoes.html"],["/blog/dor-no-joelho-quando-procurar","deployment/site/blog/dor-no-joelho-quando-procurar.html"],["/blog/lca-quando-definir-tratamento","deployment/site/blog/lca-quando-definir-tratamento.html"],["/blog/lesao-menisco-cirurgia","deployment/site/blog/lesao-menisco-cirurgia.html"],["/blog/protese-joelho-duvidas","deployment/site/blog/protese-joelho-duvidas.html"]]);
@@ -22,7 +22,7 @@ export default {
     const onProduction = url.hostname === productionHost;
     const legacy = () => onProduction
       ? fetch(request)
-      : Response.redirect(new URL(url.pathname + url.search, 'https://' + productionHost), 302);
+      : Response.redirect(new URL('https://' + productionHost + url.pathname + url.search), 302);
 
     if (request.method !== 'GET' && request.method !== 'HEAD') return legacy();
 
@@ -47,7 +47,7 @@ export default {
     try {
       const upstream = await fetch(new URL(file, releaseOrigin), {
         method: request.method,
-        cf: {cacheEverything:true,cacheTtl:86400},
+        cf: {cacheEverything:true,cacheTtlByStatus:{'200-299':86400,'400-599':0}},
       });
       if (!upstream.ok) return page ? legacy() : new Response(null, {status: upstream.status === 404 ? 404 : 502});
       const headers = new Headers({

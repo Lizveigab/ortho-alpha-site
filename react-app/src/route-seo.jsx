@@ -1,4 +1,5 @@
 import {useEffect} from 'react';
+import {assetBase, production} from './routing.js';
 const ROOT='https://lizveigab.github.io/ortho-alpha-site/react/';
 const DESCRIPTIONS={
  '/':'Ortopedistas especialistas em joelho em Alphaville: LCA, menisco, artroscopia, prótese e PRP. Atendimento particular com reembolso. Agende pelo WhatsApp.',
@@ -40,8 +41,7 @@ const ensure=(selector,tag,attributes)=>{
  if(!el){el=document.createElement(tag);Object.entries(attributes).forEach(([k,v])=>el.setAttribute(k,v));document.head.appendChild(el);}
  return el;
 };
-export default function RouteSeo({route}){
- useEffect(()=>{
+export function pageMetadata(route){
   let title=LABELS[route]||ARTICLE_TITLES[route.split('/').pop()]||SPECIAL[route.split('/').pop()]||(/\/medicos\/gabriel/.test(route)?'Dr. Gabriel Lins Abib':/\/medicos\/ricardo/.test(route)?'Dr. Ricardo Queiroz':'Ortho Alpha');
   const SPECIAL_DESC={
    'artroscopia':'Artroscopia do joelho em Alphaville com cirurgiões especialistas em joelho. Entenda indicação, recuperação e agende sua avaliação.',
@@ -55,15 +55,20 @@ export default function RouteSeo({route}){
   let desc=(route.startsWith('/especialidades/')&&SPECIAL_DESC[route.split('/').pop()])||DESCRIPTIONS[route]||(route.startsWith('/blog/')?'Conteúdo educativo sobre diagnóstico, tratamentos e saúde do joelho em Alphaville.':'Atendimento especializado em ortopedia do joelho, diagnóstico e tratamentos individualizados em Alphaville.');
   const slug=route.split('/').pop();
   const seoTitle=route==='/'?'Ortopedista especialista em joelho em Alphaville':SPECIAL[slug]&&route.startsWith('/especialidades/')?SPECIAL[slug]+' em Alphaville e Barueri':route.startsWith('/medicos/')?title+' — cirurgião de joelho em Alphaville':route==='/contato'?'Agende sua consulta com especialista em joelho em Alphaville':title;
-  document.title=seoTitle+' | Ortho Alpha';
+ return {title:seoTitle+' | Ortho Alpha',description:desc};
+}
+export default function RouteSeo({route}){
+ useEffect(()=>{
+  const {title,description:desc}=pageMetadata(route);
+  document.title=title;
   document.documentElement.lang='pt-BR';
   ensure('meta[name="description"]','meta',{name:'description'}).setAttribute('content',desc);
-  ensure('meta[property="og:title"]','meta',{property:'og:title'}).setAttribute('content',title+' | Ortho Alpha');
+  ensure('meta[property="og:title"]','meta',{property:'og:title'}).setAttribute('content',title);
   ensure('meta[property="og:description"]','meta',{property:'og:description'}).setAttribute('content',desc);
   ensure('meta[property="og:type"]','meta',{property:'og:type'}).setAttribute('content','website');
   ensure('meta[name="twitter:card"]','meta',{name:'twitter:card'}).setAttribute('content','summary_large_image');
-  const official=/(^|\.)orthoalpha\.com\.br$/.test(location.hostname);
-  const base=official?location.origin+'/':ROOT;
+  const official=production && location.hostname==='www.orthoalpha.com.br';
+  const base=production?'https://www.orthoalpha.com.br'+assetBase:ROOT;
   ensure('meta[property="og:image"]','meta',{property:'og:image'}).setAttribute('content',base+'assets/og-ortho-alpha.jpg');
   ensure('meta[property="og:locale"]','meta',{property:'og:locale'}).setAttribute('content','pt_BR');
   ensure('meta[property="og:site_name"]','meta',{property:'og:site_name'}).setAttribute('content','Ortho Alpha');

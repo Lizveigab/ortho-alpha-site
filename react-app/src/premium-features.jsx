@@ -1,4 +1,5 @@
 import React,{useState,useRef,useEffect} from 'react';
+import {pageHref} from './routing.js';
 const topics=[
 {key:'ligaments',label:'Ligamentos',subtitle:'Estabilidade do movimento',explain:'Lesões ligamentares podem provocar instabilidade. A necessidade de reconstrução depende do exame físico, da lesão e dos objetivos de cada pessoa.',link:'/especialidades/reconstrucao-ligamentar',spot:[59,29]},
 {key:'meniscus',label:'Menisco',subtitle:'Amortecimento e proteção articular',explain:'Nem toda lesão meniscal precisa de cirurgia. A localização, os sintomas e a preservação do tecido orientam a conduta.',link:'/especialidades/cirurgia-menisco',spot:[39,60]},
@@ -36,7 +37,7 @@ export function KneeAtlas({img}){
 export function TrustProof({docs,wa,img}){
  return <section className="px-trust" aria-labelledby="px-trust-title"><div className="px-container">
   <div className="px-head px-trust-heading"><div><span className="px-eyebrow">CONFIANÇA E TRANSPARÊNCIA</span><h2 id="px-trust-title">Conheça quem cuida. <em>Decida com clareza.</em></h2></div><p>Credenciais profissionais e referências públicas para conhecer a clínica antes de agendar.</p></div>
-  <div className="px-trust-grid"><div className="px-doctor-list">{docs.map(d=><a className="px-doctor-item" href={'#/medicos/'+d.slug} key={d.slug}><img src={img(d.photo)} alt={'Retrato de '+d.name} loading="lazy"/><span><strong>{d.name}</strong><small>{d.crm}</small></span><Arrow/></a>)}</div>
+  <div className="px-trust-grid"><div className="px-doctor-list">{docs.map(d=><a className="px-doctor-item" href={pageHref('/medicos/'+d.slug)} key={d.slug}><img src={img(d.photo)} alt={'Retrato de '+d.name} loading="lazy"/><span><strong>{d.name}</strong><small>{d.crm}</small></span><Arrow/></a>)}</div>
   <div className="px-trust-panels"><div className="px-trust-card"><span className="px-eyebrow">AVALIAÇÕES E LOCALIZAÇÃO</span><h3>Consulte informações da clínica em fontes públicas.</h3><p>Confira avaliações disponíveis no Google Maps. Elas podem mudar e não exibimos nota ou quantidade sem verificação.</p><a href={reviews} target="_blank" rel="noopener noreferrer">Pesquisar Ortho Alpha no Google <Arrow/></a></div>
   <div className="px-trust-address"><span className="px-eyebrow">NOSSA LOCALIZAÇÃO</span><p>Av. Copacabana, 112, sala 1507 · Alphaville, Barueri/SP.</p><a href={wa} rel="noopener noreferrer" target="_blank">Conversar sobre uma avaliação ↗</a></div></div></div>
  </div></section>;
@@ -45,7 +46,7 @@ export function ProfileOpening({doctor,img,wa}){
  const url=wa.split('?')[0]+'?text='+encodeURIComponent('Olá, gostaria de agendar uma consulta com o '+doctor.short+' na Ortho Alpha.');
  return <section className="px-profile" aria-labelledby="px-profile-name"><div className="px-container px-profile-grid">
    <div className="px-profile-copy"><span className="px-eyebrow">ORTHO ALPHA / CIRURGIA DO JOELHO</span><span className="px-profile-index">EQUIPE MÉDICA · {doctor.slug==='gabriel-abib'?'01':'02'} / 02</span><h1 id="px-profile-name">{doctor.name}</h1><p className="px-profile-crm">{doctor.crm}</p><p className="px-profile-bio">{doctor.bio}</p><div className="px-profile-actions"><a className="px-primary" href={url} target="_blank" rel="noopener noreferrer">Agendar com {doctor.short}<Arrow/></a><button className="px-profile-link" type="button" onClick={()=>document.getElementById("trajetoria-medica")?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}>Ver formação ↓</button></div></div>
-   <div className="px-profile-photo"><img src={img(doctor.photo)} alt={'Fotografia original de '+doctor.name} fetchPriority="high"/><span>ORTHO ALPHA · ALPHAVILLE</span></div>
+   <div className="px-profile-photo"><img src={img(doctor.photo)} alt={'Fotografia original de '+doctor.name} fetchpriority="high"/><span>ORTHO ALPHA · ALPHAVILLE</span></div>
  </div></section>;
 }
 export function PhysicianCTA({doctor,wa}){

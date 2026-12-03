@@ -1,7 +1,4 @@
-import './preview-refresh.js';
-import '../../assets/oa-tracking.js';
 import React,{useState,useEffect,useRef} from 'react';
-import{createRoot}from'react-dom/client';
 import './reference.css';
 import './atelier-home.css';
 import './atelier-pages.css';
@@ -15,13 +12,15 @@ import RouteSeo from './route-seo.jsx';
 import {ProfileOpening,PhysicianCTA} from './premium-features.jsx';
 import AtelierHome,{RegenerativeSpotlight} from './atelier-home.jsx';
 import MotionFX from './motion.jsx';
-const img=n=>/^https?:/.test(n)?n:import.meta.env.BASE_URL+'assets/'+n;
+import {assetBase, currentRoute, pageHref, production} from './routing.js';
+import {legacyBlog, legacyGuides, legacySpecialties} from './legacy-links.js';
+const img=n=>/^https?:/.test(n)?n:assetBase+'assets/'+n;
 const WA_BASE='https://wa.me/5511922966734';
 export const waMsg=text=>WA_BASE+'?text='+encodeURIComponent(text);
 const wa=waMsg('Olá! Vim pelo site da Ortho Alpha e gostaria de agendar uma avaliação do joelho.');
 const PHONE='(11) 92296-6734',TEL='tel:+5511922966734';
 const MAPS='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Ortho Alpha, Av. Copacabana, 112, Edifício Medic Life, Alphaville, Barueri, SP');
-const u=p=>'#'+p;
+const u=pageHref;
 const clinic=['clinic/oa-recepcao.webp','clinic/oa-consultorio.webp','clinic/oa-detalhe.webp','clinic/oa-recepcao-vertical.webp'];
 const photo=n=>/^https?:/.test(n)?n:img(n);
 const docs=[
@@ -38,7 +37,7 @@ const treatments=[
 const questions=[['Toda dor no joelho precisa de cirurgia?','Não. Muitas queixas têm tratamento conservador. A indicação depende do diagnóstico e do impacto dos sintomas.'],['Como funciona a avaliação cirúrgica?','O especialista conversa sobre seu histórico, realiza o exame físico e avalia exames quando necessários, explicando as opções.'],['Posso levar meus exames?','Sim, leve resultados anteriores, relatórios e informações relevantes sobre seus sintomas.'],['Quando buscar uma segunda opinião?','Quando houver dúvidas sobre diagnóstico, alternativas de tratamento ou indicação cirúrgica.']];
 function Reveal({children,className=''}){let ref=useRef();useEffect(()=>{if(!ref.current)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver'in window)){ref.current.classList.add('shown');return}let o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shown');o.unobserve(e.target)}}),{threshold:.08});o.observe(ref.current);return()=>o.disconnect()},[]);return <div ref={ref} className={'reveal '+className}>{children}</div>}
 function Ey({children}){return <span className="ey">{children}</span>}
-function Btn({to=wa,children='Agendar avaliação',light=false,extra}){return <a href={to} data-wa-extra={extra} className={'btn'+(light?' white':'')} target={to.startsWith('#')?undefined:'_blank'} rel={to.startsWith('#')?undefined:'noopener noreferrer'}>{children}<b aria-hidden="true">↗</b></a>}
+function Btn({to=wa,children='Agendar avaliação',light=false,extra}){return <a href={to} data-wa-extra={extra} className={'btn'+(light?' white':'')} target={/^[#/]/.test(to)?undefined:'_blank'} rel={/^[#/]/.test(to)?undefined:'noopener noreferrer'}>{children}<b aria-hidden="true">↗</b></a>}
 function Header({route}){
  const [sc,setSc]=useState(false),[hidden,setHidden]=useState(false),[open,setOpen]=useState(false),[mega,setMega]=useState(false),last=useRef(0),navRef=useRef(null),megaTimer=useRef(0);
  useEffect(()=>{let raf=0;const onScroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{const y=scrollY;setSc(y>42);if(y<80)setHidden(false);else if(Math.abs(y-last.current)>9)setHidden(y>last.current&&y>165);last.current=y;raf=0})};addEventListener('scroll',onScroll,{passive:true});return()=>{removeEventListener('scroll',onScroll);cancelAnimationFrame(raf)}},[]);
@@ -49,13 +48,13 @@ function Header({route}){
  const menu=[['A clínica','/sobre'],['Cirurgias','/cirurgias'],['Blog','/blog'],['Contato','/contato']];
  return <header className={'header oa-new-header'+(sc||route!=='/'?' solid':'')+(hidden&&!open&&!mega?' hidden':'')+(open?' oa-menu-open':'')} ref={navRef}>
    <div className="wrap header-inner">
-    <a href="#/" className="brand oa-brand" aria-label="Ortho Alpha — página inicial"><img className="oa-logo-full" src={img("logo-ortho-alpha-dark.svg")} alt="Ortho Alpha — Ortopedia Especializada"/></a>
+    <a href={pageHref('/')} className="brand oa-brand" aria-label="Ortho Alpha — página inicial"><img className="oa-logo-full" src={img("logo-ortho-alpha-dark.svg")} alt="Ortho Alpha — Ortopedia Especializada"/></a>
     <nav className="desktop-nav" aria-label="Navegação principal">
-      <a className={route==='/sobre'?'current':''} href="#/sobre">A clínica</a>
+      <a className={route==='/sobre'?'current':''} href={pageHref('/sobre')}>A clínica</a>
       <div className={'oa-mega-anchor'+(mega?' expanded':'')} onMouseEnter={()=>{clearTimeout(megaTimer.current);setMega(true)}} onMouseLeave={()=>{clearTimeout(megaTimer.current);megaTimer.current=setTimeout(()=>setMega(false),450)}}>
        <button className={route.startsWith('/especialidades')?'current':''} type="button" aria-haspopup="true" aria-expanded={mega} aria-controls="oa-specialty-menu" onClick={()=>setMega(v=>!v)}>Especialidades <svg className="oa-chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
        {mega&&<div className="oa-mega-panel" id="oa-specialty-menu">
-         <div className="oa-mega-intro"><span>ORTHO ALPHA / JOELHO</span><h3>Especialização para cada etapa.</h3><p>Conheça as opções de cuidado e descubra o que merece uma avaliação individualizada.</p><a href="#/especialidades" onClick={()=>setMega(false)}>Explorar todas as especialidades ↗</a></div>
+         <div className="oa-mega-intro"><span>ORTHO ALPHA / JOELHO</span><h3>Especialização para cada etapa.</h3><p>Conheça as opções de cuidado e descubra o que merece uma avaliação individualizada.</p><a href={pageHref('/especialidades')} onClick={()=>setMega(false)}>Explorar todas as especialidades ↗</a></div>
          <div className="oa-mega-grid">{treatments.map(t=><a key={t.slug} href={u('/especialidades/'+t.slug)} onClick={()=>setMega(false)}><img src={img(t.visual)} alt="" loading="lazy"/><span>{t.name}</span><b aria-hidden="true">↗</b></a>)}</div>
        </div>}
       </div>
@@ -65,8 +64,8 @@ function Header({route}){
     <button className="hamb" type="button" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="oa-mobile-nav" onClick={()=>setOpen(v=>!v)}>{open?'×':'☰'}</button>
    </div>
    {open&&<nav className="mobile-nav oa-mobile-nav" id="oa-mobile-nav" aria-label="Navegação mobile" onClick={e=>{if(e.target.closest("a"))setOpen(false)}}>
-      <a href="#/sobre">A clínica <span>↗</span></a>
-      <details><summary>Especialidades <span>+</span></summary><div className="oa-mobile-specialties">{treatments.map(t=><a key={t.slug} href={u('/especialidades/'+t.slug)}><img src={img(t.visual)} alt="" loading="lazy"/>{t.name}<span>↗</span></a>)}</div><a href="#/especialidades">Ver todas as especialidades ↗</a></details>
+      <a href={pageHref('/sobre')}>A clínica <span>↗</span></a>
+      <details><summary>Especialidades <span>+</span></summary><div className="oa-mobile-specialties">{treatments.map(t=><a key={t.slug} href={u('/especialidades/'+t.slug)}><img src={img(t.visual)} alt="" loading="lazy"/>{t.name}<span>↗</span></a>)}</div><a href={pageHref('/especialidades')}>Ver todas as especialidades ↗</a></details>
       {menu.slice(1).map(([name,to])=><a href={u(to)} key={to}>{name}<span>↗</span></a>)}
       <Btn>Agendar avaliação</Btn>
     </nav>}
@@ -79,10 +78,10 @@ function Explorer(){let [idx,setIdx]=useState(0),t=treatments[idx];return <div c
 function Steps(){return <div className="steps">{[['01','Avaliação','Entendemos seu caso, exames e objetivos.'],['02','Planejamento','Discutimos as opções e a melhor estratégia.'],['03','Acompanhamento','Orientação antes e depois do tratamento.']].map(([n,t,d])=><article key={n}><div><b>{n}</b><i/></div><h3>{t}</h3><p>{d}</p></article>)}</div>}
 function Faq(){return <div className="faq">{questions.map(([q,a])=><details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</div>}
 function Second(){return <section className="second dark"><div className="wrap second-grid"><Reveal><Ey>SEGUNDA OPINIÃO</Ey><h2>Recebeu indicação <em>de cirurgia?</em></h2><p>Converse sobre a indicação, as alternativas e suas dúvidas com nossa equipe.</p><Btn light extra="segunda opinião sobre indicação de cirurgia">Agendar segunda opinião</Btn></Reveal><Reveal className="scan"><img src={img('knee-anatomy-premium.svg')} alt="Representação anatômica do joelho" loading="lazy"/></Reveal></div></section>}
-function Clinic(){return <section className="clinic-split"><img src={img('clinic/oa-recepcao.webp')} alt="Fotografia real do consultório Ortho Alpha" loading="lazy"/><Reveal><Ey>A CLÍNICA</Ey><h2>Cuidado de perto, <em>em Alphaville.</em></h2><p>Atendimento em um ambiente acolhedor e planejado para receber você com conforto e privacidade.</p><Btn to="#/sobre" light>Conhecer a clínica</Btn></Reveal></section>}
+function Clinic(){return <section className="clinic-split"><img src={img('clinic/oa-recepcao.webp')} alt="Fotografia real do consultório Ortho Alpha" loading="lazy"/><Reveal><Ey>A CLÍNICA</Ey><h2>Cuidado de perto, <em>em Alphaville.</em></h2><p>Atendimento em um ambiente acolhedor e planejado para receber você com conforto e privacidade.</p><Btn to={pageHref('/sobre')} light>Conhecer a clínica</Btn></Reveal></section>}
 function Final(){return <section className="final-cta"><div className="final-image"><img src={img('lifestyle-trilha.webp')} alt="" loading="lazy"/></div><div className="wrap"><Reveal><Ey>SEU PRÓXIMO PASSO</Ey><h2>O próximo passo <br/>é uma <em>conversa.</em></h2><p>Nossa equipe está pronta para orientar você e agendar sua avaliação.</p><Btn>Agendar avaliação</Btn></Reveal></div></section>}
-function Footer(){return <footer className="footer"><div className="wrap"><div className="footer-grid"><div><a href="#/" className="brand oa-footer-logo"><img src={img("logo-ortho-alpha-white.svg")} alt="Ortho Alpha — Ortopedia Especializada"/></a><p>Ortopedia especializada em joelho.<br/>Cuidado individualizado em Alphaville.</p></div><div><h4>Institucional</h4><a href="#/sobre">A clínica</a><a href="#/medicos">Equipe</a><a href="#/blog">Blog</a><a href="#/orientacoes">Orientações</a><a href="#/contato">Contato</a></div><div><h4>Especialidades</h4>{treatments.map(t=><a key={t.slug} href={u('/especialidades/'+t.slug)}>{t.name}</a>)}</div><div><h4>Agendamento</h4><a className="oa-footer-address" href={MAPS} target="_blank" rel="noopener noreferrer">Av. Copacabana, 112, sala 1507<br/>Edifício Medic Life · Alphaville<br/>Barueri/SP ↗</a><p>Segunda a sexta, 8h às 20h<br/><a href={TEL}>{PHONE}</a></p><p className="oa-footer-reimb">Atendimento particular com reembolso pelo seu plano de saúde.</p><a className="wa-link" href={wa} target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp ↗</a></div></div><div className="footer-base">© 2026 Ortho Alpha · Dr. Gabriel Lins Abib — CRM-SP 208621 · RQE 112944 · Dr. Ricardo Gomes da Silva Queiroz — CRM-SP 196887 · Ortopedista. Conteúdo informativo; não substitui a consulta médica.</div></div></footer>}
-function PageHero({label,title,em,desc,image='clinic/oa-recepcao.webp',portrait=false,cta='Agendar avaliação'}){return <section className={'page-hero'+(portrait?' portrait':'')}><div className="page-photo"><img fetchPriority="high" src={img(image)} alt={label}/></div><div className="wrap"><Reveal><Ey>{label}</Ey><h1>{title} <em>{em}</em></h1><p>{desc}</p><Btn>{cta}</Btn></Reveal></div></section>}
+function Footer(){return <footer className="footer"><div className="wrap"><div className="footer-grid"><div><a href={pageHref('/')} className="brand oa-footer-logo"><img src={img("logo-ortho-alpha-white.svg")} alt="Ortho Alpha — Ortopedia Especializada"/></a><p>Ortopedia especializada em joelho.<br/>Cuidado individualizado em Alphaville.</p></div><div><h4>Institucional</h4><a href={pageHref('/sobre')}>A clínica</a><a href={pageHref('/medicos')}>Equipe</a><a href={pageHref('/blog')}>Blog</a><a href={pageHref('/orientacoes')}>Orientações</a><a href={pageHref('/contato')}>Contato</a></div><div><h4>Especialidades</h4>{treatments.map(t=><a key={t.slug} href={u('/especialidades/'+t.slug)}>{t.name}</a>)}</div><div><h4>Agendamento</h4><a className="oa-footer-address" href={MAPS} target="_blank" rel="noopener noreferrer">Av. Copacabana, 112, sala 1507<br/>Edifício Medic Life · Alphaville<br/>Barueri/SP ↗</a><p>Segunda a sexta, 8h às 20h<br/><a href={TEL}>{PHONE}</a></p><p className="oa-footer-reimb">Atendimento particular com reembolso pelo seu plano de saúde.</p><a className="wa-link" href={wa} target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp ↗</a></div></div><div className="footer-base">© 2026 Ortho Alpha · Dr. Gabriel Lins Abib — CRM-SP 208621 · RQE 112944 · Dr. Ricardo Gomes da Silva Queiroz — CRM-SP 196887 · Ortopedista. Conteúdo informativo; não substitui a consulta médica.</div></div></footer>}
+function PageHero({label,title,em,desc,image='clinic/oa-recepcao.webp',portrait=false,cta='Agendar avaliação'}){return <section className={'page-hero'+(portrait?' portrait':'')}><div className="page-photo"><img fetchpriority="high" src={img(image)} alt={label}/></div><div className="wrap"><Reveal><Ey>{label}</Ey><h1>{title} <em>{em}</em></h1><p>{desc}</p><Btn>{cta}</Btn></Reveal></div></section>}
 function Home(){return <AtelierHome img={img} wa={wa} docs={docs} treatments={treatments} clinic={clinic}/>}
 
 function About(){return <><PageHero label="A CLÍNICA · ALPHAVILLE" title="O ambiente também faz parte do" em="cuidado." desc="Conheça nossos espaços reais e a equipe médica em Alphaville." image="clinic/oa-recepcao.webp"/><section className="oa-origin"><div className="wrap oa-origin-grid"><div><span className="oa-origin-year">NOSSA HISTÓRIA · 2025</span><h2>Duas trajetórias, <em>uma especialidade.</em></h2></div><div><p>A Ortho Alpha foi fundada em 2025 por especialistas em cirurgia do joelho. Dr. Gabriel e Dr. Ricardo se conheceram durante a especialização em artroscopia e cirurgia do joelho na Clínica Cidade Jardim, em São Paulo.</p><p>A clínica nasceu da vontade de oferecer tempo de consulta, avaliação detalhada e uma conversa franca sobre alternativas — incluindo medidas conservadoras antes de uma possível indicação cirúrgica.</p><p>Em Alphaville, a equipe recebe cada paciente no Edifício Medic Life, com atenção às diferentes etapas do cuidado.</p></div></div></section><section className="section dark"><div className="wrap halves"><Reveal><Ey>NOSSA ESSÊNCIA</Ey><h2>Mais do que tratar a dor, <em>entender você.</em></h2><p>Um atendimento que considera sua história, expectativas e objetivos de vida.</p></Reveal><Reveal><img className="featured" src={img('knee-anatomy-premium.svg')} alt="Anatomia ilustrativa do joelho"/></Reveal></div></section><section className="section"><div className="wrap"><Ey>NOSSA ESTRUTURA</Ey><h2>O ambiente também faz parte <em>do cuidado.</em></h2><Gallery/></div></section><section className="section dark"><div className="wrap team-layout"><Reveal><Ey>NOSSA EQUIPE</Ey><h2>Dois especialistas. <em>Um compromisso.</em></h2><p>Conheça as trajetórias de quem cuida do seu joelho.</p></Reveal><Doctors compact/></div></section><section className="section"><div className="wrap"><Ey>NOSSA FILOSOFIA</Ey><h2>Uma decisão <em>bem acompanhada.</em></h2><Steps/></div></section><PageFaq route="/sobre"/><Final/></>}
@@ -152,10 +151,15 @@ function ArticleReadingProgress(){
 }
 function ArticleFeedback({slug}){
  const key='ortho-alpha-article-rating:'+slug;
- const[rating,setRating]=useState(()=>{
-  try{return Math.max(0,Math.min(5,Number(window.localStorage.getItem(key))||0))}catch{return 0}
- });
- const[voted,setVoted]=useState(rating>0);
+ const[rating,setRating]=useState(0);
+ const[voted,setVoted]=useState(false);
+ useEffect(()=>{
+  try {
+   const previous=Math.max(0,Math.min(5,Number(localStorage.getItem(key))||0));
+   setRating(previous);
+   setVoted(previous>0);
+  } catch {}
+ },[key]);
  const save=stars=>{
   setRating(stars);setVoted(true);
   try{window.localStorage.setItem(key,String(stars))}catch{}
@@ -188,7 +192,7 @@ function Blog(){
  <div className="oa-blog-card-body"><div className="oa-blog-card-meta"><span>{p.category}</span><span>{estimatedReadingMinutes(p)} min de leitura</span></div>
  <h3>{p.title}</h3><p>{p.intro}</p><span className="oa-blog-more">Ler artigo <span aria-hidden="true">↗</span></span></div></a></article>)}</div>
  {filtered.length===0&&<p role="status">Nenhum artigo encontrado para esta busca.</p>}</div></section>
- <section className="section dark"><div className="wrap"><Ey>NO INSTAGRAM</Ey><h2>Mais perto do cuidado, <em>também no seu feed.</em></h2><div className="ig-grid">{[...clinic.slice(0,2),...docs.map(d=>d.photo)].map(x=><img key={x} src={img(x)} loading="lazy" alt="Foto institucional da Ortho Alpha"/>)}</div><a href="https://www.instagram.com/orthoalpha.ortopedia/" className="textlink" target="_blank" rel="noopener noreferrer">Acompanhar o Instagram ↗</a><p className="notice">Galeria com fotos institucionais; não é feed sincronizado.</p></div></section><PageFaq route="/blog"/><Final/></>;
+ <LegacyLinks title="Artigos do acervo" items={legacyBlog}/><section className="section dark"><div className="wrap"><Ey>NO INSTAGRAM</Ey><h2>Mais perto do cuidado, <em>também no seu feed.</em></h2><div className="ig-grid">{[...clinic.slice(0,2),...docs.map(d=>d.photo)].map(x=><img key={x} src={img(x)} loading="lazy" alt="Foto institucional da Ortho Alpha"/>)}</div><a href="https://www.instagram.com/orthoalpha.ortopedia/" className="textlink" target="_blank" rel="noopener noreferrer">Acompanhar o Instagram ↗</a><p className="notice">Galeria com fotos institucionais; não é feed sincronizado.</p></div></section><PageFaq route="/blog"/><Final/></>;
 }
 function Article({slug}){
  const post=BLOG_POSTS.find(p=>p.slug===slug);
@@ -200,15 +204,21 @@ function Article({slug}){
  const others=BLOG_POSTS.filter(p=>p.slug!==post.slug).slice(0,2);
  return <><PageHero label={'BLOG · '+post.category.toUpperCase()} title={post.title} desc={post.intro} image={post.image}/>
  <article className="oa-article"><ArticleReadingProgress/><div className="wrap oa-article-wrap">
- <div className="oa-article-utility"><a href="#/blog" className="oa-article-back">← Voltar ao blog</a><span>{estimatedReadingMinutes(post)} min de leitura</span><span>Conteúdo educativo</span></div>
+ <div className="oa-article-utility"><a href={pageHref('/blog')} className="oa-article-back">← Voltar ao blog</a><span>{estimatedReadingMinutes(post)} min de leitura</span><span>Conteúdo educativo</span></div>
  <div className="oa-article-reading-body"><p className="oa-article-introduction">{post.intro}</p>
  {post.sections.map(([title,paragraph])=><section key={title}><h2>{title}</h2><p>{paragraph}</p></section>)}
- <p className="oa-article-note">Conteúdo informativo, não substitui consulta ou orientação médica individual. Antes da publicação oficial, o conteúdo médico deverá passar por revisão clínica.</p></div>
+ <p className="oa-article-note">Conteúdo informativo, não substitui consulta ou orientação médica individual. {!production && ' Antes da publicação oficial, o conteúdo médico deverá passar por revisão clínica.'}</p></div>
  <ArticleFeedback slug={post.slug}/>
  <div className="oa-article-related"><span className="oa-feedback-eyebrow">CONTINUE SUA LEITURA</span><h2>Outros conteúdos <em>para você.</em></h2><div className="oa-related-grid">{others.map(p=><a key={p.slug} href={u('/blog/'+p.slug)}><img src={img(p.image)} loading="lazy" alt="Imagem ilustrativa do artigo"/><div><span>{p.category} · {estimatedReadingMinutes(p)} min</span><strong>{p.title}</strong><small>Ler artigo ↗</small></div></a>)}</div></div>
  </div><div className="wrap"><ArticleInstagram/></div></article><PageFaq route={'/blog/'+slug}/><Final/></>;
 }
-function Orientations(){return <><PageHero label="ORIENTAÇÕES AO PACIENTE" title="Informação que acompanha" em="cada etapa." desc="Entenda cuidados gerais antes e depois da consulta ou do procedimento. As orientações individuais da equipe sempre prevalecem." image="clinic/oa-consultorio.webp"/><section className="section"><div className="wrap"><Ey>PREPARO E ACOMPANHAMENTO</Ey><h2>O cuidado continua <em>além da consulta.</em></h2><div className="steps">{[['01','Antes da avaliação','Reúna exames anteriores, relatórios e uma lista dos medicamentos em uso. Anote suas dúvidas e descreva seus sintomas.'],['02','Antes de um procedimento','Siga apenas as instruções de preparo fornecidas pela equipe. Não suspenda medicamentos por conta própria.'],['03','Durante a recuperação','Respeite as orientações de mobilidade, curativos e fisioterapia. Sintomas preocupantes devem ser comunicados à equipe.']].map(([n,title,body])=><article key={n}><div><b>{n}</b><i/></div><h3>{title}</h3><p>{body}</p></article>)}</div><p>Este conteúdo é educativo e não substitui as recomendações do médico responsável.</p></div></section><Clinic/><PageFaq route="/orientacoes"/><Final/></>}
+function LegacyLinks({title,items}){
+ if(!production)return null;
+ return <section className="section"><div className="wrap"><h2>{title}</h2>
+  <ul>{items.map(([url,label])=><li key={url}><a className="textlink" href={url}>{label} ↗</a></li>)}</ul>
+ </div></section>;
+}
+function Orientations(){return <><PageHero label="ORIENTAÇÕES AO PACIENTE" title="Informação que acompanha" em="cada etapa." desc="Entenda cuidados gerais antes e depois da consulta ou do procedimento. As orientações individuais da equipe sempre prevalecem." image="clinic/oa-consultorio.webp"/><section className="section"><div className="wrap"><Ey>PREPARO E ACOMPANHAMENTO</Ey><h2>O cuidado continua <em>além da consulta.</em></h2><div className="steps">{[['01','Antes da avaliação','Reúna exames anteriores, relatórios e uma lista dos medicamentos em uso. Anote suas dúvidas e descreva seus sintomas.'],['02','Antes de um procedimento','Siga apenas as instruções de preparo fornecidas pela equipe. Não suspenda medicamentos por conta própria.'],['03','Durante a recuperação','Respeite as orientações de mobilidade, curativos e fisioterapia. Sintomas preocupantes devem ser comunicados à equipe.']].map(([n,title,body])=><article key={n}><div><b>{n}</b><i/></div><h3>{title}</h3><p>{body}</p></article>)}</div><p>Este conteúdo é educativo e não substitui as recomendações do médico responsável.</p></div></section><LegacyLinks title="Guias de preparo e recuperação" items={legacyGuides}/><Clinic/><PageFaq route="/orientacoes"/><Final/></>}
 function Contact(){
  const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Ortho Alpha, Av. Copacabana, 112, Edifício Medic Life, Alphaville, Barueri, SP');
  const embed='https://maps.google.com/maps?q='+encodeURIComponent('Ortho Alpha, Avenida Copacabana 112, Edifício Medic Life, Alphaville, Barueri SP')+'&z=16&output=embed';
@@ -248,5 +258,24 @@ function StickyWhatsApp(){
   <span>Agendar consulta</span>
  </a>;
 }
-function App(){let[route,setRoute]=useState(decodeURI(location.hash.slice(1)||'/'));useEffect(()=>{let fn=()=>{const next=decodeURI(location.hash.slice(1)||'/');if(next==='/convenios'){location.replace('#/contato');return}setRoute(next);scrollTo({top:0,behavior:'instant'})};addEventListener('hashchange',fn);return()=>removeEventListener('hashchange',fn)},[]);let d=docs.find(x=>route==='/medicos/'+x.slug),t=treatments.find(x=>route==='/especialidades/'+x.slug);let page=route==='/'?<Home/>:route==='/sobre'?<About/>:route==='/medicos'?<Team/>:d?<Doctor d={d}/>:route==='/especialidades'||route==='/cirurgias'?<Specialties surgical={route==='/cirurgias'}/>:t?<Specialty t={t}/>:route==='/blog'?<Blog/>:route.startsWith('/blog/')?<Article slug={route.slice(6)}/>:route==='/orientacoes'?<Orientations/>:route==='/contato'?<Contact/>:<Home/>;return <div className="oa3"><Header route={route}/><RouteSeo route={route}/><MotionFX route={route}/><WhatsAppContext route={route}/><main key={route}>{page}</main><Footer/><StickyWhatsApp/></div>}
-createRoot(document.getElementById('root')).render(<App/>);
+export const productionRoutes = [
+ '/', '/sobre', '/medicos', '/especialidades', '/cirurgias', '/blog', '/orientacoes', '/contato',
+ ...docs.map(item=>'/medicos/'+item.slug),
+ ...treatments.map(item=>'/especialidades/'+item.slug),
+ ...BLOG_POSTS.map(item=>'/blog/'+item.slug),
+];
+
+export function App({initialRoute}){
+ const [route,setRoute]=useState(initialRoute);
+ useEffect(()=>{
+  if(production)return;
+  const onHashChange=()=>{
+   const next=currentRoute();
+   if(next==='/convenios'){location.replace(pageHref('/contato'));return;}
+   setRoute(next);
+   scrollTo({top:0,behavior:'instant'});
+  };
+  addEventListener('hashchange',onHashChange);
+  return()=>removeEventListener('hashchange',onHashChange);
+ },[]);
+ let d=docs.find(x=>route==='/medicos/'+x.slug),t=treatments.find(x=>route==='/especialidades/'+x.slug);let page=route==='/'?<Home/>:route==='/sobre'?<About/>:route==='/medicos'?<Team/>:d?<Doctor d={d}/>:route==='/especialidades'||route==='/cirurgias'?<><Specialties surgical={route==='/cirurgias'}/>{route==='/especialidades'&&<LegacyLinks title="Outras condições do joelho" items={legacySpecialties}/>}</>:t?<Specialty t={t}/>:route==='/blog'?<Blog/>:route.startsWith('/blog/')?<Article slug={route.slice(6)}/>:route==='/orientacoes'?<Orientations/>:route==='/contato'?<Contact/>:<Home/>;return <div className="oa3"><Header route={route}/><RouteSeo route={route}/><MotionFX route={route}/><WhatsAppContext route={route}/><main key={route}>{page}</main><Footer/><StickyWhatsApp/></div>}

@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
+import {pageHref} from './routing.js';
 import {KneeAtlas} from './premium-features.jsx';
 
 function Reveal({children,className='',delay=0}){
@@ -18,16 +19,16 @@ function Button({children,href,light=false,quiet=false,extra}){
 }
 function Intro({img,wa,docs}){
  return <section className="at-intro" aria-labelledby="at-intro-head">
-   <div className="at-intro-photo"><img src={img('lifestyle-corrida.webp')} fetchPriority="high" decoding="async" alt="Pessoa praticando corrida ao ar livre, imagem ilustrativa de estilo de vida ativo"/><div className="at-intro-wash"/></div>
+   <div className="at-intro-photo"><img src={img('lifestyle-corrida.webp')} fetchpriority="high" decoding="async" alt="Pessoa praticando corrida ao ar livre, imagem ilustrativa de estilo de vida ativo"/><div className="at-intro-wash"/></div>
    <div className="wrap at-intro-inner">
     <Reveal className="at-intro-copy">
       <Tag>ALPHAVILLE · BARUERI</Tag>
       <h1 id="at-intro-head">Especialistas em joelho em Alphaville, <em>com a técnica e o cuidado que você merece.</em></h1>
       <p>Dor, lesão no esporte, menisco, LCA ou artrose: cirurgiões dedicados ao joelho avaliam o seu caso com tempo e indicam o tratamento menos invasivo capaz de resolvê-lo.</p>
-      <div className="at-actions"><Button href={wa}>Agendar avaliação</Button><Button href="#/sobre" quiet>Conhecer a clínica</Button></div>
+      <div className="at-actions"><Button href={wa}>Agendar avaliação</Button><Button href={pageHref('/sobre')} quiet>Conhecer a clínica</Button></div>
     </Reveal>
     <div className="at-intro-brandmark" aria-hidden="true"><img src={img("logo-alpha-mark.svg")} alt=""/></div>
-    <div className="at-intro-physicians"><span>CONHEÇA NOSSA EQUIPE</span>{docs.map(d=><a key={d.slug} href={"#/medicos/"+d.slug}><img src={img(d.thumb||d.photo)} alt={d.short} width="80" height="80" decoding="async" style={d.pos?{objectPosition:d.pos}:undefined}/><div className="at-physician-copy"><strong>{d.short}</strong><span className="at-physician-crm">{d.crm}</span><span className="at-physician-area">{d.focus}</span></div><b aria-hidden="true">↗</b></a>)}</div>
+    <div className="at-intro-physicians"><span>CONHEÇA NOSSA EQUIPE</span>{docs.map(d=><a key={d.slug} href={pageHref('/medicos/'+d.slug)}><img src={img(d.thumb||d.photo)} alt={d.short} width="80" height="80" decoding="async" style={d.pos?{objectPosition:d.pos}:undefined}/><div className="at-physician-copy"><strong>{d.short}</strong><span className="at-physician-crm">{d.crm}</span><span className="at-physician-area">{d.focus}</span></div><b aria-hidden="true">↗</b></a>)}</div>
    </div>
    <div className="at-intro-bottom"><div className="wrap">
      <span><b>01</b> Cirurgiões dedicados ao joelho</span><span><b>02</b> Retorno no mesmo dia útil pelo WhatsApp</span><span><b>03</b> Particular com reembolso pelo seu plano</span>
@@ -45,7 +46,7 @@ function Philosophy({img,wa}){
      <p>Antes de recomendar qualquer intervenção, entendemos seu histórico, seus exames e o que o movimento significa na sua vida.</p>
      <div className="at-philosophy-divider"/>
      <div className="at-proof-points"><span><strong>01</strong> Diagnóstico</span><span><strong>02</strong> Planejamento</span><span><strong>03</strong> Acompanhamento</span></div>
-     <Button href="#/sobre" light>Nosso jeito de cuidar</Button>
+     <Button href={pageHref('/sobre')} light>Nosso jeito de cuidar</Button>
    </Reveal>
    <Reveal className="at-philosophy-art"><img src={img('knee-anatomy-premium.svg')} alt="Ilustração tecnológica da anatomia do joelho" loading="lazy"/><span className="at-philosophy-art-label">JOELHO · ANATOMIA ARTICULAR</span></Reveal>
   </div>
@@ -55,8 +56,8 @@ function People({docs,img}){
  return <section className="at-people"><div className="wrap">
   <Reveal className="at-widehead"><Tag>QUEM ESTÁ AO SEU LADO</Tag><div className="at-widehead-row"><h2>Experiência que se traduz em <em>cuidado próximo.</em></h2><p>Duas trajetórias na cirurgia do joelho. Uma visão compartilhada: ouvir antes de decidir.</p></div></Reveal>
   <div className="at-people-grid">{docs.map((doc,i)=><Reveal className="at-people-card" key={doc.slug} delay={i*120}>
-   <a href={'#/medicos/'+doc.slug} className="at-people-photo"><img src={img(doc.photo)} alt={'Retrato original de '+doc.name} loading="lazy" style={doc.pos?{objectPosition:doc.pos}:undefined}/><span className="at-photo-count">0{i+1} / EQUIPE</span><span className="at-photo-action">↗</span></a>
-   <div className="at-people-info"><div><small>ORTOPEDIA · CIRURGIA DO JOELHO</small><h3>{doc.name}</h3><p>{doc.home}</p></div><a href={'#/medicos/'+doc.slug}>Ver formação e atuação <span>↗</span></a></div>
+   <a href={pageHref('/medicos/'+doc.slug)} className="at-people-photo"><img src={img(doc.photo)} alt={'Retrato original de '+doc.name} loading="lazy" style={doc.pos?{objectPosition:doc.pos}:undefined}/><span className="at-photo-count">0{i+1} / EQUIPE</span><span className="at-photo-action">↗</span></a>
+   <div className="at-people-info"><div><small>ORTOPEDIA · CIRURGIA DO JOELHO</small><h3>{doc.name}</h3><p>{doc.home}</p></div><a href={pageHref('/medicos/'+doc.slug)}>Ver formação e atuação <span>↗</span></a></div>
   </Reveal>)}</div>
   
   </div></section>
@@ -72,10 +73,10 @@ function Procedures({treatments,img}){
    <div className="at-proc-stage-body">
     <span>PROCEDIMENTO {String(active+1).padStart(2,'0')} / {String(treatments.length).padStart(2,'0')}</span>
     <h3>{t.name}</h3><p>{t.desc}</p>
-    <Button href={'#/especialidades/'+t.slug} light>Conhecer tratamento</Button>
+    <Button href={pageHref('/especialidades/'+t.slug)} light>Conhecer tratamento</Button>
    </div>
   </article>
- </div><div className="at-proc-bottom"><span>Cirurgia · Tratamento conservador · Controle da dor</span><a href="#/especialidades">Todas as especialidades ↗</a></div>
+ </div><div className="at-proc-bottom"><span>Cirurgia · Tratamento conservador · Controle da dor</span><a href={pageHref('/especialidades')}>Todas as especialidades ↗</a></div>
  </div></section>
 }
 function Symptoms({treatments}){
@@ -89,7 +90,7 @@ function Symptoms({treatments}){
  ];
  return <section className="oa-symptoms" aria-labelledby="oa-symptoms-title"><div className="wrap">
   <Reveal className="at-widehead"><Tag>O QUE VOCÊ ESTÁ SENTINDO?</Tag><div className="at-widehead-row"><h2 id="oa-symptoms-title">Reconhece algum <em>desses sinais?</em></h2><p>Escolha o que mais se parece com a sua queixa e veja como avaliamos e tratamos cada caso.</p></div></Reveal>
-  <div className="oa-symptoms-grid">{items.map(([label,slug],i)=>{const t=treatments.find(x=>x.slug===slug);return <Reveal key={label} delay={i*60} className="oa-symptom"><a href={'#/especialidades/'+slug}><span className="oa-symptom-no">{String(i+1).padStart(2,'0')}</span><strong>{label}</strong><small>{t?t.name:''} ↗</small></a></Reveal>})}</div>
+  <div className="oa-symptoms-grid">{items.map(([label,slug],i)=>{const t=treatments.find(x=>x.slug===slug);return <Reveal key={label} delay={i*60} className="oa-symptom"><a href={pageHref('/especialidades/'+slug)}><span className="oa-symptom-no">{String(i+1).padStart(2,'0')}</span><strong>{label}</strong><small>{t?t.name:''} ↗</small></a></Reveal>})}</div>
  </div></section>
 }
 function Reimbursement({wa}){
@@ -118,7 +119,7 @@ function Spaces({img,clinic}){
    <button type="button" className="at-space-main" onClick={()=>setActive((active+1)%clinic.length)} aria-label="Avançar na galeria da clínica"><img key={active} src={img(clinic[active])} alt={'Espaço real da clínica — fotografia '+(active+1)} loading="lazy"/><span>ALPHAVILLE <b>{String(active+1).padStart(2,'0')} / 04</b></span></button>
    <div className="at-space-stack">{clinic.filter((_,i)=>i!==active).slice(0,2).map((file,i)=><button type="button" key={file} onClick={()=>setActive(clinic.indexOf(file))} aria-label={'Visualizar fotografia '+(clinic.indexOf(file)+1)}><img src={img(file)} alt={'Detalhe do ambiente Ortho Alpha '+(clinic.indexOf(file)+1)} loading="lazy"/></button>)}</div>
   </div>
-  <div className="at-space-bottom"><p>Conforto e privacidade para acompanhar cada etapa da sua jornada.</p><div><button onClick={()=>setActive((active+clinic.length-1)%clinic.length)} aria-label="Foto anterior">←</button><button onClick={()=>setActive((active+1)%clinic.length)} aria-label="Próxima foto">→</button><Button href="#/sobre" light>Explorar a clínica</Button></div></div>
+  <div className="at-space-bottom"><p>Conforto e privacidade para acompanhar cada etapa da sua jornada.</p><div><button onClick={()=>setActive((active+clinic.length-1)%clinic.length)} aria-label="Foto anterior">←</button><button onClick={()=>setActive((active+1)%clinic.length)} aria-label="Próxima foto">→</button><Button href={pageHref('/sobre')} light>Explorar a clínica</Button></div></div>
  </div></section>
 }
 function Journey(){
@@ -138,7 +139,7 @@ function Journey(){
     <div className="at-process-step-rule" aria-hidden="true"><i/></div>
     <h3>{title}</h3><p>{description}</p>
    </Reveal>)}</div>
-   <Reveal className="at-process-bottom"><span>AVALIAÇÃO INDIVIDUALIZADA · CLAREZA · ACOMPANHAMENTO</span><a href="#/sobre">Conheça nossa forma de cuidar <span aria-hidden="true">↗</span></a></Reveal>
+   <Reveal className="at-process-bottom"><span>AVALIAÇÃO INDIVIDUALIZADA · CLAREZA · ACOMPANHAMENTO</span><a href={pageHref('/sobre')}>Conheça nossa forma de cuidar <span aria-hidden="true">↗</span></a></Reveal>
   </div>
  </section>
 }
@@ -186,7 +187,7 @@ export function RegenerativeSpotlight({img}){
      <Tag>MEDICINA REGENERATIVA · PRP</Tag>
      <h2 id="oa-regen-title">A cirurgia não é sempre <em>o primeiro caminho.</em></h2>
      <p>Conheça as possibilidades de tratamento não cirúrgico. O PRP e outras terapias são avaliados conforme o diagnóstico, as evidências disponíveis e os objetivos de cada pessoa.</p>
-     <div className="oa-regen-buttons"><Button href="#/especialidades/medicina-regenerativa">Medicina regenerativa</Button><Button href="#/especialidades/prp" quiet>Entenda o PRP</Button></div>
+     <div className="oa-regen-buttons"><Button href={pageHref('/especialidades/medicina-regenerativa')}>Medicina regenerativa</Button><Button href={pageHref('/especialidades/prp')} quiet>Entenda o PRP</Button></div>
      <small>Nem todo paciente tem indicação para PRP; os resultados variam. As terapias não garantem regeneração da cartilagem.</small>
     </Reveal>
    </div>

@@ -2,7 +2,7 @@ import {useEffect} from 'react';
 import {assetBase, production} from './routing.js';
 const ROOT='https://lizveigab.github.io/ortho-alpha-site/react/';
 const DESCRIPTIONS={
- '/':'Ortopedistas especialistas em joelho em Alphaville: LCA, menisco, artroscopia, prótese e PRP. Atendimento particular com reembolso. Agende pelo WhatsApp.',
+ '/':'Clínica de ortopedia em Alphaville, Barueri. Atendimento para dores, lesões e outras queixas ortopédicas. Agende sua consulta pelo WhatsApp.',
  '/sobre':'Conheça os ambientes reais da Ortho Alpha, nossa abordagem e os profissionais de cirurgia do joelho em Alphaville.',
  '/medicos':'Conheça Dr. Gabriel Lins Abib e Dr. Ricardo Gomes da Silva Queiroz, equipe médica da Ortho Alpha.',
  '/especialidades':'Artroscopia, reconstrução ligamentar, menisco, prótese de joelho e opções não cirúrgicas em Alphaville.',
@@ -12,7 +12,7 @@ const DESCRIPTIONS={
  '/contato':'Contato, localização e WhatsApp da Ortho Alpha em Alphaville, Barueri.'
 };
 const LABELS={
- '/':'Ortopedia especializada em joelho',
+ '/':'Clínica de ortopedia em Alphaville',
  '/sobre':'A clínica',
  '/medicos':'Equipe médica',
  '/especialidades':'Especialidades',
@@ -54,7 +54,7 @@ export function pageMetadata(route){
   };
   let desc=(route.startsWith('/especialidades/')&&SPECIAL_DESC[route.split('/').pop()])||DESCRIPTIONS[route]||(route.startsWith('/blog/')?'Conteúdo educativo sobre diagnóstico, tratamentos e saúde do joelho em Alphaville.':'Atendimento especializado em ortopedia do joelho, diagnóstico e tratamentos individualizados em Alphaville.');
   const slug=route.split('/').pop();
-  const seoTitle=route==='/'?'Ortopedista especialista em joelho em Alphaville':SPECIAL[slug]&&route.startsWith('/especialidades/')?SPECIAL[slug]+' em Alphaville e Barueri':route.startsWith('/medicos/')?title+' — cirurgião de joelho em Alphaville':route==='/contato'?'Agende sua consulta com especialista em joelho em Alphaville':title;
+  const seoTitle=route==='/'?'Clínica de ortopedia em Alphaville':SPECIAL[slug]&&route.startsWith('/especialidades/')?SPECIAL[slug]+' em Alphaville e Barueri':route.startsWith('/medicos/')?title+' — cirurgião de joelho em Alphaville':route==='/contato'?'Agende sua consulta com especialista em joelho em Alphaville':title;
  return {title:seoTitle+' | Ortho Alpha',description:desc};
 }
 export default function RouteSeo({route}){

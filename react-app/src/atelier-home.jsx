@@ -23,15 +23,15 @@ function Intro({img,wa,docs}){
    <div className="wrap at-intro-inner">
     <Reveal className="at-intro-copy">
       <Tag>ALPHAVILLE · BARUERI</Tag>
-      <h1 id="at-intro-head">Especialistas em joelho em Alphaville, <em>com a técnica e o cuidado que você merece.</em></h1>
-      <p>Dor, lesão no esporte, menisco, LCA ou artrose: cirurgiões dedicados ao joelho avaliam o seu caso com tempo e indicam o tratamento menos invasivo capaz de resolvê-lo.</p>
+      <h1 id="at-intro-head">Clínica de ortopedia em Alphaville, <em>com a técnica e o cuidado que você merece.</em></h1>
+      <p>Atendimento para dores, lesões e outras queixas ortopédicas. Nossa equipe orienta o agendamento com o profissional indicado para o seu caso.</p>
       <div className="at-actions"><Button href={wa}>Agendar avaliação</Button><Button href={pageHref('/sobre')} quiet>Conhecer a clínica</Button></div>
     </Reveal>
     <div className="at-intro-brandmark" aria-hidden="true"><img src={img("logo-alpha-mark.svg")} alt=""/></div>
     <div className="at-intro-physicians"><span>CONHEÇA NOSSA EQUIPE</span>{docs.map(d=><a key={d.slug} href={pageHref('/medicos/'+d.slug)}><img src={img(d.thumb||d.photo)} alt={d.short} width="80" height="80" decoding="async" style={d.pos?{objectPosition:d.pos}:undefined}/><div className="at-physician-copy"><strong>{d.short}</strong><span className="at-physician-crm">{d.crm}</span><span className="at-physician-area">{d.focus}</span></div><b aria-hidden="true">↗</b></a>)}</div>
    </div>
    <div className="at-intro-bottom"><div className="wrap">
-     <span><b>01</b> Cirurgiões dedicados ao joelho</span><span><b>02</b> Retorno no mesmo dia útil pelo WhatsApp</span><span><b>03</b> Particular com reembolso pelo seu plano</span>
+     <span><b>01</b> Profissionais habilitados em ortopedia</span><span><b>02</b> Retorno no mesmo dia útil pelo WhatsApp</span><span><b>03</b> Particular com reembolso pelo seu plano</span>
      <a href="#at-filosofia" onClick={e=>{e.preventDefault();document.querySelector('#at-filosofia')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}} aria-label="Explorar nossa abordagem">↓</a>
    </div></div>
  </section>
@@ -65,7 +65,7 @@ function People({docs,img}){
 function Procedures({treatments,img}){
  const [active,setActive]=useState(0),t=treatments[active];
  return <section className="at-procedures"><div className="wrap">
- <Reveal className="at-widehead"><Tag>ESPECIALIDADES</Tag><div className="at-widehead-row"><h2>Um joelho. <em>Diferentes possibilidades.</em></h2><p>A indicação depende de uma avaliação médica cuidadosa. Explore nossas áreas de atuação.</p></div></Reveal>
+ <Reveal className="at-widehead"><Tag>ORTOPEDIA DO JOELHO</Tag><div className="at-widehead-row"><h2>Um joelho. <em>Diferentes possibilidades.</em></h2><p>A indicação depende de uma avaliação médica cuidadosa. Explore nossas áreas de atuação.</p></div></Reveal>
  <div className="at-procedures-content">
   <div className="at-proc-list" role="group" aria-label="Selecione um tratamento">{treatments.map((it,i)=><button type="button" key={it.slug} className={'at-proc-row'+(active===i?' selected':'')} aria-pressed={active===i} onClick={()=>setActive(i)}><span className="at-proc-index">{String(i+1).padStart(2,'0')}</span><span className="at-proc-title">{it.name}</span><span className="at-proc-arrow">↗</span></button>)}</div>
   <article className="at-proc-stage" aria-live="polite" aria-atomic="true">
